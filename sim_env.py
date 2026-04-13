@@ -100,16 +100,28 @@ class BimanualViperXTask(base.Task):
     @staticmethod
     def get_env_state(physics):
         raise NotImplementedError
+    
+    def render_first_available(physics, camera_ids, height=480, width=640):
+        for camera_id in camera_ids:
+            try:
+                return physics.render(height=height, width=width, camera_id=camera_id)
+            except Exception:
+                continue
+        raise ValueError(f"No available cameras found from {camera_ids}")
+
 
     def get_observation(self, physics):
         obs = collections.OrderedDict()
         obs['qpos'] = self.get_qpos(physics)
         obs['qvel'] = self.get_qvel(physics)
         obs['env_state'] = self.get_env_state(physics)
+        
         obs['images'] = dict()
-        obs['images']['top'] = physics.render(height=480, width=640, camera_id='top')
-        obs['images']['angle'] = physics.render(height=480, width=640, camera_id='angle')
-        obs['images']['vis'] = physics.render(height=480, width=640, camera_id='front_close')
+        obs['images']['cam_top']         = self.render_first_available(physics, ['top', 'overhead_cam'])
+        obs['images']['cam_angle']       = self.render_first_available(physics, ['angle', 'worms_eye_cam'])
+        obs['images']['cam_vis']         = self.render_first_available(physics, ['front_close', 'teleoperator_pov'])
+        obs['images']['cam_right_wrist'] = self.render_first_available(physics, ['right_wrist', 'wrist_cam_right'])
+        obs['images']['cam_left_wrist']  = self.render_first_available(physics, ['left_wrist', 'wrist_cam_left'])
 
         return obs
 

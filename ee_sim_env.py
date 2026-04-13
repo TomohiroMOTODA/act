@@ -142,6 +142,9 @@ class BimanualViperXEETask(base.Task):
         obs['mocap_pose_left'] = np.concatenate([physics.data.mocap_pos[0], physics.data.mocap_quat[0]]).copy()
         obs['mocap_pose_right'] = np.concatenate([physics.data.mocap_pos[1], physics.data.mocap_quat[1]]).copy()
 
+        obs['images']['cam_right_wrist'] = physics.render(height=480, width=640, camera_id='right_wrist')
+        obs['images']['cam_left_wrist'] = physics.render(height=480, width=640, camera_id='left_wrist')
+
         # used when replaying joint trajectory
         obs['gripper_ctrl'] = physics.data.ctrl.copy()
         return obs
