@@ -101,7 +101,7 @@ class BimanualViperXTask(base.Task):
     def get_env_state(physics):
         raise NotImplementedError
     
-    def render_first_available(physics, camera_ids, height=480, width=640):
+    def render_first_available(self, physics, camera_ids, height=480, width=640):
         for camera_id in camera_ids:
             try:
                 return physics.render(height=height, width=width, camera_id=camera_id)
@@ -287,4 +287,3 @@ def test_sim_teleop():
 
 if __name__ == '__main__':
     test_sim_teleop()
-
